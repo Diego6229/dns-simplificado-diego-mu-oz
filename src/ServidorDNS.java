@@ -7,14 +7,12 @@ import java.util.Scanner;
 
 public class ServidorDNS {
 
-    private static final int PORT = 5053;
+    private static final int PORT = 5000;
 
-    // HashMap: dominio → lista de registros
     private static HashMap<String, ArrayList<Registro>> registros = new HashMap<>();
 
     public static void main(String[] args) {
 
-        // 1. Cargar fichero
         cargarArchivo("DNS.txt");
 
         try {
@@ -65,7 +63,6 @@ public class ServidorDNS {
                     salida.flush();
 
                 } catch (Exception e) {
-                    // Si algo sale mal, siempre 500
                     salida.write("500 Server error");
                     salida.newLine();
                     salida.flush();
@@ -79,8 +76,8 @@ public class ServidorDNS {
 
     private static String procesarComando(String linea) {
 
+        //FASE_1
         String[] partes = linea.split(" ");
-
         if (partes.length != 3 || !partes[0].equalsIgnoreCase("LOOKUP")) {
             return "400 Bad request";
         }
@@ -88,18 +85,16 @@ public class ServidorDNS {
         String tipo = partes[1];
         String dominio = partes[2];
 
-        // FASE 1: solo tipo A
         if (!tipo.equalsIgnoreCase("A")) {
             return "404 Not Found";
         }
-
         ArrayList<Registro> lista = registros.get(dominio);
+
 
         if (lista == null) {
             return "404 Not Found";
         }
 
-        // devolver el primer registro tipo A
         for (Registro r : lista) {
             if (r.tipo.equalsIgnoreCase("A")) {
                 return "200 " + r.valor;
