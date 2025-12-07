@@ -75,6 +75,29 @@ public class ServidorDNS {
     }
 
     private static String procesarComando(String linea) {
+        //FASE 2
+        if (linea.equalsIgnoreCase("LIST")) {
+
+            String resultado = "150 Inicio listado\r\n";
+
+            try {
+                BufferedReader br = new BufferedReader(new FileReader("DNS.txt"));
+                String list;
+
+                while ((list = br.readLine()) != null) {
+                    resultado += list + "\r\n";
+                }
+
+                resultado += "226 Fin listado";
+                br.close();
+
+                return resultado;
+
+            } catch (Exception e) {
+                return "500 Server error";
+            }
+        }
+
 
         //FASE_1
         String[] partes = linea.split(" ");
@@ -103,6 +126,8 @@ public class ServidorDNS {
 
         return "404 Not Found";
     }
+
+
 
     private static void cargarArchivo(String nombre) {
         File f = new File(nombre);
