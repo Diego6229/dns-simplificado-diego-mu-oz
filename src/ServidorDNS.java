@@ -97,6 +97,33 @@ public class ServidorDNS {
                 return "500 Server error";
             }
         }
+        //Fase_4
+        String[] partesRegister = linea.split("\\s+");
+
+        if (partesRegister.length == 4 && partesRegister[0].equalsIgnoreCase("REGISTER")) {
+            String dominio = partesRegister[1];
+            String tipo =  partesRegister[2];
+            String valor = partesRegister[3];
+
+            try{
+                //Para guardarlo en el hashMap
+                Registro nuevo = new Registro(dominio, tipo, valor);
+                if (!registros.containsKey(dominio)) {
+                    registros.put(dominio, new ArrayList<>());
+                }
+                registros.get(dominio).add(nuevo);
+
+
+                //Para guardarlo en el fichero
+                FileWriter escribir = new FileWriter("DNS.txt", true);
+                escribir.write( "\n"+tipo+ " " +dominio + " " +valor  );
+                escribir.close();
+
+                return  "200 Record added";
+            } catch (IOException e) {
+                return "500 Server error";
+            }
+        }
 
 
         //FASE_3
