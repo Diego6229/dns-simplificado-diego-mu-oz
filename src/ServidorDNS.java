@@ -99,31 +99,30 @@ public class ServidorDNS {
         }
 
 
-        //FASE_1
-        String[] partes = linea.split(" ");
-        if (partes.length != 3 || !partes[0].equalsIgnoreCase("LOOKUP")) {
-            return "400 Bad request";
-        }
+        //FASE_3
+        String[] partes = linea.split("\\s+");
+        if (partes.length == 3 && partes[0].equalsIgnoreCase("LOOKUP")) {
+            String tipo = partes[1];
+            String dominio = partes[2];
 
-        String tipo = partes[1];
-        String dominio = partes[2];
+            ArrayList<Registro> lista = registros.get(dominio);
 
-        if (!tipo.equalsIgnoreCase("A")) {
-            return "404 Not Found";
-        }
-        ArrayList<Registro> lista = registros.get(dominio);
-
-
-        if (lista == null) {
-            return "404 Not Found";
-        }
-
-        for (Registro r : lista) {
-            if (r.tipo.equalsIgnoreCase("A")) {
-                return "200 " + r.valor;
+            if (lista == null) {
+                return "404 Not Found";
             }
-        }
 
+            String resultado = "";
+
+            for (Registro r : lista) {
+                if (r.tipo.equalsIgnoreCase(tipo)) {
+                    resultado += "200 " + r.valor + "\r\n";
+                }
+            }
+            if (resultado.equals("")) {
+                return "404 Not Found";
+            }
+            return resultado.trim();
+        }
         return "404 Not Found";
     }
 
