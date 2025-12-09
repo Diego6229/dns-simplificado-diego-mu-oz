@@ -21,56 +21,14 @@ public class ServidorDNS {
 
             while (true) {
                 System.out.println("Esperando cliente...");
-                Socket socket = server.accept();
+                Socket cliente = server.accept();
                 System.out.println("Cliente conectado");
 
-                atenderCliente(socket);
-
-                socket.close();
-                System.out.println("Cliente desconectado");
+                new ClienteHilo(cliente).start();
             }
 
         } catch (IOException e) {
             System.out.println("ERROR iniciando servidor: " + e.getMessage());
-        }
-    }
-
-    private static void atenderCliente(Socket socket) {
-        try {
-            BufferedReader entrada = new BufferedReader(
-                    new InputStreamReader(socket.getInputStream())
-            );
-
-            BufferedWriter salida = new BufferedWriter(
-                    new OutputStreamWriter(socket.getOutputStream())
-            );
-
-            String linea;
-
-            while ((linea = entrada.readLine()) != null) {
-
-                linea = linea.trim();
-
-                if (linea.equalsIgnoreCase("EXIT")) {
-                    break;
-                }
-
-                try {
-
-                    String respuesta = procesarComando(linea);
-                    salida.write(respuesta);
-                    salida.newLine();
-                    salida.flush();
-
-                } catch (Exception e) {
-                    salida.write("500 Server error");
-                    salida.newLine();
-                    salida.flush();
-                }
-            }
-
-        } catch (IOException e) {
-            System.out.println("Error con el cliente: " + e.getMessage());
         }
     }
 
@@ -188,6 +146,36 @@ public class ServidorDNS {
 
         } catch (Exception e) {
             System.out.println("Error leyendo fichero: " + e.getMessage());
+        }
+    }
+
+    private static class ClienteHilo extends Thread {
+        private Socket socket;
+
+        public ClienteHilo(Socket socket){
+            this.socket = socket;
+        }
+
+        @Override
+        public void run() {
+            try {
+                BufferedReader entrada = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+                BufferedWriter salida = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+
+                String linea;
+                while ((linea = entrada.readLine()) != null) {
+                    String respuesta = procesarComando(linea);
+
+                    salida.write(respuesta);
+                    salida.newLine();
+                    salida.flush();
+
+                }
+                socket.close();
+
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 }
